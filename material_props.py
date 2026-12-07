@@ -9,6 +9,12 @@ seed_props = {
     "sig_s12": 0.01,
     "nu_sig_f": [0.00765703, 0.218772]
 }
-materials = {FUEL: seed_props}
+water_props = {
+    "D": [1.625, .275 ],
+    "sig_a": [.000365, .01083],
+    "sig_s12": .03797,
+    "nu_sig_f": [0, 0]
+}
+materials = {FUEL: seed_props, WATER: water_props}
 
 
