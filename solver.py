@@ -11,7 +11,7 @@ def harmonic_mean(D_P, D_Q):
 
 #build out matrices for each cell
 
-def build_matrices(cell_map, h, materials):
+def build_matrices(cell_map, h, materials, bc = "zero"):
     n_rows, n_cols = cell_map.shape
     N = n_rows * n_cols
     A1 = sp.lil_matrix((N, N))
@@ -40,10 +40,15 @@ def build_matrices(cell_map, h, materials):
                     D_face = harmonic_mean(xs["D"][1], xs_q["D"][1])
                     A2[p,p] += D_face / h**2
                     A2[p,q] -= D_face / h**2
-                #dirichlet boundary here for simplicity
+                #dirichlet boundary here for simplicity, now adding option for marshark
                 else:
-                    A1[p,p] += 2 * xs["D"][0] / h**2
-                    A2[p,p] += 2 * xs["D"][1] / h**2
+                    if bc == "zero":
+                        A1[p,p] += 2 * xs["D"][0] / h**2
+                        A2[p,p] += 2 * xs["D"][1] / h**2
+                    else: 
+                        A1[p,p] += 2 * xs["D"][0] / (h*(h+ 4 * xs["D"][0]))
+                        A2[p,p] += 2 * xs["D"][1] / (h*(h+ 4 * xs["D"][1]))
+                    
 
     return A1.tocsc(), A2.tocsc(), F1, F2, S12
 #power iteration time, arbitrary stopping criteria
@@ -80,7 +85,7 @@ if __name__ == "__main__":
     
     cell_map, h = refine_mesh(make_square_mesh(3), 4)   # need this to add h, square mesh didnt have h in it 
 
-    A1, A2, F1, F2, S12 = build_matrices(cell_map, h, materials)
+    A1, A2, F1, F2, S12 = build_matrices(cell_map, h, materials, bc="marshark")
     k, phi1, phi2, n_it = power_iteration(A1, A2, F1, F2, S12)
     print(k, n_it)
 
