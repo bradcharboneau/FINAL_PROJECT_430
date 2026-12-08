@@ -84,5 +84,12 @@ def micro_xs(nuclide):
     }
 
 if __name__ == "__main__":
+    f = open("micro_xs.csv", "w")
+    f.write("nuclide,sig_tr_fast,sig_tr_thermal,sig_a_fast,sig_a_thermal,nu_sig_f_fast,nu_sig_f_thermal,sig_s12\n")
     for nuclide in ["U235", "U238", "H1", "O16"]:
-        print(nuclide, micro_xs(nuclide))
+        xs = micro_xs(nuclide)
+        print(nuclide, xs)
+        f.write(nuclide + "," + str(xs["sig_tr"][0]) + "," + str(xs["sig_tr"][1]) + ","
+                + str(xs["sig_a"][0]) + "," + str(xs["sig_a"][1]) + ","
+                + str(xs["nu_sig_f"][0]) + "," + str(xs["nu_sig_f"][1]) + "," + str(xs["sig_s12"]) + "\n")
+    f.close()

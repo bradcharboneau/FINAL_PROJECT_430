@@ -41,10 +41,14 @@ cases = [
 ]
 
 results = []
+f = open("fun_cases.csv", "w")
+f.write("case,k,peaking,iterations\n")
 for name, assembly_map, materials in cases:
     k, peaking, n_it, power, cell_map = solve_case(assembly_map, materials)
     results.append((name, k, peaking, n_it, power, cell_map))
     print(name.ljust(28), "k =", round(k, 4), "  peaking =", round(peaking, 3), "  iters =", n_it)
+    f.write(name + "," + str(k) + "," + str(peaking) + "," + str(n_it) + "\n")
+f.close()
 
 plot_names = ["20% uniform", "natural center, 20% edge", "checkerboard natural / 20%",
               "flux trap, 20% fuel", "20% center, natural edge", "flux trap, 3% fuel"]

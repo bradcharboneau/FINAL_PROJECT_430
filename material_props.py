@@ -64,8 +64,18 @@ def make_materials(enrichments):
     return materials
 
 if __name__ == "__main__":
-    for eps in [0.02, 0.03, 0.04]:
+    f = open("macro_xs.csv", "w")
+    f.write("material,D_fast,D_thermal,sig_a_fast,sig_a_thermal,nu_sig_f_fast,nu_sig_f_thermal,sig_s12,k_inf\n")
+    w = macro_xs(water_densities())
+    f.write("water," + str(w["D"][0]) + "," + str(w["D"][1]) + "," + str(w["sig_a"][0]) + "," + str(w["sig_a"][1])
+            + ",0,0," + str(w["sig_s12"]) + ",0\n")
+    for eps in [0.01, 0.02, 0.03, 0.04, 0.05]:
         m = macro_xs(fuel_densities(eps))
         R1 = m["sig_a"][0] + m["sig_s12"]
         k_inf = m["nu_sig_f"][0] / R1 + m["nu_sig_f"][1] * m["sig_s12"] / (R1 * m["sig_a"][1])
         print(eps, k_inf)
+        f.write("fuel " + str(eps * 100) + "%," + str(m["D"][0]) + "," + str(m["D"][1]) + ","
+                + str(m["sig_a"][0]) + "," + str(m["sig_a"][1]) + ","
+                + str(m["nu_sig_f"][0]) + "," + str(m["nu_sig_f"][1]) + ","
+                + str(m["sig_s12"]) + "," + str(k_inf) + "\n")
+    f.close()

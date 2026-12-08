@@ -28,6 +28,17 @@ for i in range(len(err_vals) - 1):
     orders.append(order)
     print(f"h = {h_vals[i]:.5f} to {h_vals[i+1]:.5f}:  order = {order:.5f}")
 
+f = open("verification.csv", "w")
+f.write("n,h_cm,k,k_exact,error,order_from_previous\n")
+for i in range(len(refinement)):
+    if i == 0:
+        order_str = ""
+    else:
+        order_str = str(orders[i-1])
+    f.write(str(refinement[i]) + "," + str(h_vals[i]) + "," + str(k_vals[i]) + "," + str(k_ex) + ","
+            + str(err_vals[i]) + "," + order_str + "\n")
+f.close()
+
 fig, ax = plt.subplots()
 h_arr = np.array(h_vals)
 ref = err_vals[-1] * (h_arr / h_arr[-1])**2
@@ -43,6 +54,6 @@ ax.legend(loc="upper left")
 ax.text(0.95, 0.05, f"observed order p = {orders[-1]:.5f}",
         transform=ax.transAxes, ha="right")
 
-plt.show()
 fig.tight_layout()
 fig.savefig("verification_order.png", dpi=200)
+plt.show()
