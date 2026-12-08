@@ -56,6 +56,8 @@ plt.savefig("k_vs_enrichment.png", dpi=200)
 
 patterns = {
     "uniform": [1.0, 1.0, 1.0],
+    "slight low center": [0.95, 1.0, 1.05],
+    "mild low center": [0.9, 1.0, 1.1],
     "low center": [0.8, 1.0, 1.2],
     "lower center": [0.6, 1.0, 1.4],
     "high center": [1.2, 1.0, 0.8],
