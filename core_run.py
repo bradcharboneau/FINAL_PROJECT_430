@@ -2,7 +2,10 @@ import matplotlib.pyplot as plt
 import numpy as np
 from mesh import make_circle_mesh, refine_mesh
 from solver import build_matrices, power_iteration
-from material_props import materials, FUEL, WATER
+from material_props import make_materials, FUEL, WATER
+
+enrichments = [0.0109, 0.0109, 0.0109]
+materials = make_materials(enrichments)
 
 assembly_map = make_circle_mesh(4, [2,3,4])
 cell_map, h = refine_mesh(assembly_map, 8)
@@ -12,18 +15,24 @@ print(k, n_it)
 power = F1 * phi1 + F2 * phi2
 fuel = (cell_map.flatten() >= FUEL)
 peaking = power[fuel].max() / power[fuel].mean()
+print("peaking:", peaking)
 
-phi1_map = phi1.reshape(cell_map.shape)
-phi2_map = phi2.reshape(cell_map.shape)
+phi1_map = phi1.reshape(cell_map.shape) / phi2.max()
+phi2_map = phi2.reshape(cell_map.shape) / phi2.max()
+size = cell_map.shape[0] * h
 
-
-fig, axes = plt.subplots(1, 2, figsize=(10, 4))
-im0 = axes[0].imshow(phi1_map)
+fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
+im0 = axes[0].imshow(phi1_map, extent=[0, size, size, 0])
 axes[0].set_title("fast flux")
+axes[0].set_xlabel("x (cm)")
+axes[0].set_ylabel("y (cm)")
 fig.colorbar(im0, ax=axes[0])
-im1 = axes[1].imshow(phi2_map)
+im1 = axes[1].imshow(phi2_map, extent=[0, size, size, 0])
 axes[1].set_title("thermal flux")
+axes[1].set_xlabel("x (cm)")
+axes[1].set_ylabel("y (cm)")
 fig.colorbar(im1, ax=axes[1])
+plt.savefig("flux_maps.png", dpi=200)
 plt.show()
 
 print(phi1.min(), phi2.min())

@@ -39,7 +39,11 @@ if __name__ == "__main__":
     print(assembly_map)
     print("fuel assemblies:", np.sum(assembly_map >= FUEL))
 
-    plt.imshow(assembly_map)
+    size = assembly_map.shape[0] * ASSEMBLY_PITCH
+    plt.imshow(assembly_map, extent=[0, size, size, 0])
     plt.colorbar(label="material ID")
-    plt.title("core map: 2 = fuel, 1 = water")
+    plt.title("core map: 1 = water, 2/3/4 = inner/middle/outer ring")
+    plt.xlabel("x (cm)")
+    plt.ylabel("y (cm)")
+    plt.savefig("ring_map.png", dpi=200)
     plt.show()
