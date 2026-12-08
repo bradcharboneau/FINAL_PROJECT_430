@@ -34,15 +34,19 @@ def critical_search(ratios, x0=0.01, x1=0.015, tol=1e-5, max_iter=20):
             break
         x0, k0 = x1, k1
         x1, k1 = x2, k2
-    return x2, k2, power, peaking
+    return x2, k2, power, peaking, n_it
 
 
 eps_list = np.linspace(0.005, 0.05, 10)
 k_list = []
+f = open("k_vs_enrichment.csv", "w")
+f.write("enrichment_percent,k,peaking,iterations\n")
 for eps in eps_list:
     k, power, peaking, n_it = solve_core([eps, eps, eps])
     k_list.append(k)
     print("eps =", round(eps, 4), "k =", round(k, 6), "peaking =", round(peaking, 4), "iters =", n_it)
+    f.write(str(eps * 100) + "," + str(k) + "," + str(peaking) + "," + str(n_it) + "\n")
+f.close()
 
 plt.figure()
 plt.plot(eps_list * 100, k_list, "o-")
@@ -54,45 +58,49 @@ plt.grid(True)
 plt.savefig("k_vs_enrichment.png", dpi=200)
 
 
-patterns = {
-    "uniform": [1.0, 1.0, 1.0],
-    "slight low center": [0.95, 1.0, 1.05],
-    "mild low center": [0.9, 1.0, 1.1],
-    "low center": [0.8, 1.0, 1.2],
-    "lower center": [0.6, 1.0, 1.4],
-    "high center": [1.2, 1.0, 0.8],
-}
-
-results = {}
-for name in patterns:
-    print(name)
-    x, k, power, peaking = critical_search(patterns[name])
-    enrichments = [x * r for r in patterns[name]]
-    results[name] = (enrichments, k, power, peaking)
+a_list = [0.0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3]
+peaking_list = []
+powers = []
+f = open("zoning_sweep.csv", "w")
+f.write("a,inner_percent,middle_percent,outer_percent,k,peaking,iterations\n")
+for a in a_list:
+    print("a =", a)
+    ratios = [1 - a, 1.0, 1 + a]
+    x, k, power, peaking, n_it = critical_search(ratios)
+    enrichments = [x * r for r in ratios]
+    peaking_list.append(peaking)
+    powers.append(power)
+    f.write(str(a) + "," + str(enrichments[0] * 100) + "," + str(enrichments[1] * 100) + ","
+            + str(enrichments[2] * 100) + "," + str(k) + "," + str(peaking) + "," + str(n_it) + "\n")
+f.close()
 
 print()
-print("pattern          inner %   middle %   outer %   k           peaking")
-for name in results:
-    enrichments, k, power, peaking = results[name]
-    print(name.ljust(16),
-          str(round(enrichments[0] * 100, 4)).ljust(9),
-          str(round(enrichments[1] * 100, 4)).ljust(10),
-          str(round(enrichments[2] * 100, 4)).ljust(9),
-          str(round(k, 7)).ljust(11),
-          round(peaking, 4))
+print("a       peaking")
+for i in range(len(a_list)):
+    print(str(a_list[i]).ljust(8), round(peaking_list[i], 4))
 
-best = "uniform"
-for name in results:
-    if results[name][3] < results[best][3]:
-        best = name
+best = 0
+for i in range(len(a_list)):
+    if peaking_list[i] < peaking_list[best]:
+        best = i
+
+plt.figure()
+plt.plot(a_list, peaking_list, "o-")
+plt.plot(a_list[best], peaking_list[best], "r*", markersize=15, label="best, a = " + str(a_list[best]))
+plt.xlabel("zoning strength a   (ratios inner/middle/outer = 1-a / 1 / 1+a)")
+plt.ylabel("power peaking factor")
+plt.title("peaking factor vs zoning, all cores critical")
+plt.grid(True)
+plt.legend()
+plt.savefig("peaking_vs_zoning.png", dpi=200)
 
 fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
-for ax, name in zip(axes, ["uniform", best]):
-    power_map = results[name][2].copy()
+for ax, i in zip(axes, [0, best]):
+    power_map = powers[i].copy()
     power_map[~fuel] = np.nan
     power_map = power_map.reshape(cell_map.shape)
     im = ax.imshow(power_map, vmin=0)
-    ax.set_title(name + ", peaking = " + str(round(results[name][3], 3)))
+    ax.set_title("a = " + str(a_list[i]) + ", peaking = " + str(round(peaking_list[i], 3)))
     fig.colorbar(im, ax=ax, label="relative power")
 plt.savefig("power_maps.png", dpi=200)
 plt.show()
