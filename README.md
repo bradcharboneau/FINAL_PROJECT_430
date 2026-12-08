@@ -43,3 +43,71 @@ at the top of material props that spits values into the material dictionaries wi
 6. solve for enrichment
 7. add the water reflector
 8. make the marshark boundary condition, not sure if i can just plug that into the else on line 44 of solver or not
+
+#########################################################################
+previous lines are done, now for the real read me
+
+this repo is a 2D two-group diffusion solver (finite volume + power iteration)
+for a circular 3-ring core in a water reflector with Marshak boundaries. Cross 
+sections come from ENDF data, and enrichment zoning is tuned to minimize peaking
+at k = 1.
+
+need numpy, scipy, matplotlib run from main folder only
+
+xs_data.py makes micro_xs.csv
+material_props.py makes macro_xs.csv
+verify.py makes verification_order.png and verification.csv
+mesh.py makes ring_map.png
+
+study.py makes k_vs_enrichment.png, peaking_vs_zoning.png, power_maps.png, and2 csvs
+fun_cases.py makes fun_power_maps.png and fun_cases.csv
+core_run.py makes flux_maps.png and core_convergence.csv
+
+core_runs takes a while to run because it uses n = 64 and you have to close a plot in the middle of it
+
+xs_data.py: reads ENDF xs csvs in xsdata and makes 2 group micro cross sections 
+for them
+
+material_props.py: material IDS, twigl values for verification, number densities from enrichment
+
+mesh.py: builds the square mesh and the circular mesh with the water boundary and marshark BC
+
+solver.py: builds finite volume matrices and power iteration for k and flux
+
+exact_answer.py: analytical k ofr bare sqaure
+
+verify.py: just checks bare sqaure for convergence
+
+core_runs.py: runs the real core at critical uniform enrichment, plots fast and 
+thermal flux, and does mesh convergence with a Richardson estimate
+
+study.py: k vs uniform enrichment, then the zoning sweep (secant search to k = 1
+for each pattern), the peaking vs zoning plot, and power maps of uniform vs best
+
+fune_cases.py: just some fun enrichment zones 
+
+references M. B. Chadwick et al., "ENDF/B-VII.1 Nuclear Data for Science and Technology: Cross Sections, Covariances, Fission Product Yields and Decay Data," Nuclear Data Sheets 112, 2887–2996 (2011).
+Pointwise data retrieved from the National Nuclear Data Center (NNDC), Brookhaven National Laboratory, https://www.nndc.bnl.gov/endf/, accessed Dec. 7, 2026.
+
+L. A. Hageman and J. B. Yasinsky, "Comparison of Alternating-Direction Time-Differencing Methods with Other Implicit Methods for the Solution of the Neutron Group-Diffusion Equations," Nucl. Sci. Eng. 38, 8–32 (1969).
+
+J. R. Lamarsh and A. J. Baratta, Introduction to Nuclear Engineering, 3rd ed., Prentice Hall (2001).
+J. R. Lamarsh, Introduction to Nuclear Reactor Theory, Addison-Wesley (1966).
+
+E. Hellstrand, "Measurements of the Effective Resonance Integral in Uranium Metal and Oxide in Different Geometries," J. Appl. Phys. 28, 1493 (1957).
+
+change assembly pitch in mesh to make bigger assemblies
+
+in xs data change E_cut for splitting fast and thermal
+E_max to change top range of the fast group
+
+in solver you can change tolerances for the eigenvalue iterations in power_iteration
+
+and you can change boundary conditions to zero or marhsark in solver as well
+
+in verify you can change assembly number or refinement
+
+in study you can change the thickness of the reflector, the radii of the rings, or add more rings, and refinement as well, eps_list changes the enrichments 
+and a_list changes the zoning strength for the sweep
+
+core_runs can change enrichments, reflectors and rings, and refinement level, i used 8
