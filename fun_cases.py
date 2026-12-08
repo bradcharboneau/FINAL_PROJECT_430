@@ -50,22 +50,15 @@ for name, assembly_map, materials in cases:
     f.write(name + "," + str(k) + "," + str(peaking) + "," + str(n_it) + "\n")
 f.close()
 
-plot_names = ["20% uniform", "natural center, 20% edge", "checkerboard natural / 20%",
-              "flux trap, 20% fuel", "20% center, natural edge", "flux trap, 3% fuel"]
-
-fig, axes = plt.subplots(2, 3, figsize=(15, 9))
-ax_index = 0
-for name, k, peaking, n_it, power, cell_map in results:
-    if name in plot_names:
-        ax = axes.flat[ax_index]
-        power_map = power.copy()
-        power_map[cell_map.flatten() < FUEL] = np.nan
-        im = ax.imshow(power_map.reshape(cell_map.shape), vmin=0)
-        ax.set_title(name + "\nk = " + str(round(k, 3)) + ", peaking = " + str(round(peaking, 2)))
-        ax.set_xticks([])
-        ax.set_yticks([])
-        fig.colorbar(im, ax=ax, fraction=0.046)
-        ax_index += 1
+fig, axes = plt.subplots(2, 4, figsize=(20, 9))
+for ax, (name, k, peaking, n_it, power, cell_map) in zip(axes.flat, results):
+    power_map = power.copy()
+    power_map[cell_map.flatten() < FUEL] = np.nan
+    im = ax.imshow(power_map.reshape(cell_map.shape), vmin=0)
+    ax.set_title(name + "\nk = " + str(round(k, 3)) + ", peaking = " + str(round(peaking, 2)))
+    ax.set_xticks([])
+    ax.set_yticks([])
+    fig.colorbar(im, ax=ax, fraction=0.046)
 plt.tight_layout()
 plt.savefig("fun_power_maps.png", dpi=200)
 plt.show()
