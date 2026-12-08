@@ -1,6 +1,6 @@
 VACUUM = 0
 WATER = 1
-FUEL = 2
+FUEL = 2-4
 #fuel properties, im just using pre determined 2 group values right now for the solver verification, ill add the enrichment function later
 # used values from L. A. Hageman & J. B. Yasinsky Nucl. Sci. Eng. 38, 8–32, 1969, Fig. 3, apparently this is the common benchmark example for 2 group diffusuion, found it on ans website
 seed_props = {
@@ -15,6 +15,6 @@ water_props = {
     "sig_s12": .03797,
     "nu_sig_f": [0, 0]
 }
-materials = {FUEL: seed_props, WATER: water_props}
+materials = {WATER: water_props, 2: seed_props, 3: seed_props, 4: seed_props}
 
 

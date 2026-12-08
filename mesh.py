@@ -15,7 +15,10 @@ def refine_mesh(assembly_map, n):
     cell_map = np.repeat(cell_map, n, axis = 1)
     h = ASSEMBLY_PITCH / n
     return cell_map, h
-def make_circle_mesh(core_radius, reflector):
+
+
+def make_circle_mesh(reflector, ring_radii = [2,3,4]):
+    core_radius = ring_radii[-1]
     n_grid = 2 * core_radius + 2 * reflector
     assembly_map = np.full((n_grid, n_grid), WATER)
     center = n_grid / 2
@@ -23,15 +26,18 @@ def make_circle_mesh(core_radius, reflector):
         for j in range(n_grid):
             x = j + 0.5 - center
             y = i + 0.5 - center
-            if x**2 + y**2 <= core_radius**2:
-                assembly_map[i,j] = FUEL
+            r = np.sqrt(x**2 + y**2)
+            for ring, r_ring in enumerate(ring_radii):
+                if r <= r_ring:
+                    assembly_map[i, j] = FUEL + ring
+                    break
     return assembly_map
 if __name__ == "__main__":
     import matplotlib.pyplot as plt
 
-    assembly_map = make_circle_mesh(4, 1)
+    assembly_map = make_circle_mesh(4, [2,3,4])
     print(assembly_map)
-    print("fuel assemblies:", np.sum(assembly_map == FUEL))
+    print("fuel assemblies:", np.sum(assembly_map >= FUEL))
 
     plt.imshow(assembly_map)
     plt.colorbar(label="material ID")
